@@ -76,7 +76,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
 
       {/* 3. Inside ALQUDRA — the restored 3D coverflow of real team photos */}
       {c.gallery.length > 0 && (
-        <section className="relative overflow-hidden py-28 sm:py-36">
+        <section className="relative overflow-hidden bg-white py-28 sm:py-36">
           <ChapterGrid rail={<ChapterIndex n={2} label={c.t("nav.gallery")} />}>
             <div className="flex flex-wrap items-end justify-between gap-8">
               <SplitText text={c.t("home.gallery_title")} className="heading max-w-[16ch]" />
