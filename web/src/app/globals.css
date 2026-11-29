@@ -549,6 +549,12 @@
   .aq-scroll-story * {
     transition-duration: 480ms !important;
   }
+  .aq-scroll-story .aq-scene {
+    transition-duration: 180ms !important;
+  }
+  .aq-scroll-story .aq-scene[data-on="true"] {
+    transition-duration: 480ms !important;
+  }
   .aq-band-track {
     animation: none !important;
   }
@@ -559,4 +565,17 @@
   .aq-card {
     transition-duration: 1s, 0.8s, 0.8s !important;
   }
+}
+
+/* ---------- Home hero scene texts ----------
+   The leaving scene clears quickly; the next one waits for it, so two headlines never overlap. */
+.aq-scene {
+  transition:
+    opacity 180ms cubic-bezier(0.4, 0, 1, 1),
+    transform 180ms cubic-bezier(0.4, 0, 1, 1);
+}
+.aq-scene[data-on="true"] {
+  transition-duration: 480ms;
+  transition-delay: 180ms;
+  transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
 }

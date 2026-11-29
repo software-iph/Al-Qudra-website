@@ -345,16 +345,21 @@ export function GoldenSquareHero(props: HeroProps) {
         camera.aspect = w / h;
         // Wide screens: slide the building away from the copy (start side). Portrait: building up, copy below.
         if (w > 900) camera.setViewOffset(w, h, (rtl ? 1 : -1) * w * 0.17, 0, w, h);
-        else if (h > w) camera.setViewOffset(w, h, 0, h * 0.2, w, h);
+        else if (h > w) camera.setViewOffset(w, h, -w * 0.06, h * 0.26, w, h); // building in the top part, copy below
         else camera.clearViewOffset();
         camera.updateProjectionMatrix();
       };
 
       const apply = (p: number, time: number) => {
         const s = sample(p);
-        const aspectK = camera.aspect < 1.3 ? Math.pow(1.3 / camera.aspect, 0.85) : 1;
+        // Narrow/portrait screens see far less width, so the camera backs off further: on a phone
+        // (aspect ~0.46) the whole building fits instead of a cropped slice of the plinth.
+        const aspectK = camera.aspect < 1.3 ? Math.pow(1.3 / camera.aspect, camera.aspect < 0.8 ? 1.3 : 0.85) : 1;
         tmp.copy(v3).sub(t3).multiplyScalar(aspectK);
         camera.position.copy(t3).add(tmp);
+        // Backing off along a low, upward-looking shot would sink the camera under the ground (the
+        // street scene showed the underside of the ground disc on phones): never go below the designed height.
+        camera.position.y = Math.max(camera.position.y, v3.y);
         camera.position.x += pmx * 6;
         camera.position.y += -pmy * 3;
         camera.fov = s.fov;
@@ -464,14 +469,18 @@ export function GoldenSquareHero(props: HeroProps) {
   return (
     <section ref={storyRef} aria-label={eyebrow} className={`aq-scroll-story relative bg-navy-900 text-paper ${still ? "" : "h-[520vh]"}`}>
       <div ref={stageRef} className="on-dark sticky top-0 h-svh overflow-hidden">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={poster}
-          alt=""
-          fetchPriority="high"
-          className={`absolute inset-0 size-full object-cover transition-opacity duration-[900ms] ease-settle ${ready ? "opacity-0" : "opacity-100"}`}
+        {/* The still image is only the fallback for devices without 3D. Where 3D works the stage opens on
+            the dark background and the scene fades in: the daytime still never matched the first 3D frame
+            (dusk, different framing), so swapping them flashed pale and jumped on every load. */}
+        {still && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={poster} alt="" fetchPriority="high" className="absolute inset-0 size-full object-cover" />
+        )}
+        <canvas
+          ref={canvasRef}
+          className={`absolute inset-0 size-full transition-opacity duration-[1200ms] ease-settle ${ready && !still ? "opacity-100" : "opacity-0"}`}
+          aria-hidden
         />
-        <canvas ref={canvasRef} className="absolute inset-0 size-full" aria-hidden />
         {/* Copy side shade (start side) + bottom shade on phones */}
         <div
           className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgb(8_21_33/0.74)_0%,rgb(8_21_33/0.3)_42%,transparent_65%),linear-gradient(0deg,rgb(8_21_33/0.6),transparent_30%)] rtl:bg-[linear-gradient(270deg,rgb(8_21_33/0.74)_0%,rgb(8_21_33/0.3)_42%,transparent_65%),linear-gradient(0deg,rgb(8_21_33/0.6),transparent_30%)] max-md:bg-[linear-gradient(0deg,rgb(8_21_33/0.92)_0%,rgb(8_21_33/0.6)_40%,transparent_64%)]"
@@ -486,7 +495,8 @@ export function GoldenSquareHero(props: HeroProps) {
               <div
                 key={i}
                 aria-hidden={!on}
-                className={`absolute inset-x-4 max-w-[36rem] transition-[opacity,transform] duration-[480ms] ease-settle sm:inset-x-8 xl:inset-x-10 max-md:bottom-24 md:top-1/2 md:-translate-y-1/2 ${
+                data-on={on}
+                className={`aq-scene absolute inset-x-4 max-w-[36rem] sm:inset-x-8 xl:inset-x-10 max-md:bottom-24 md:top-1/2 md:-translate-y-1/2 ${
                   on ? "opacity-100" : "pointer-events-none translate-y-4 opacity-0 md:-translate-y-[calc(50%-16px)]"
                 }`}
               >
