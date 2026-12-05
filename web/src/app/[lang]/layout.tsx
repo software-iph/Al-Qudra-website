@@ -41,7 +41,7 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
       ? "إشراف هندسي ومراجعة فنية وضبط جودة وحوكمة هندسية للمشاريع الاستراتيجية والبنية التحتية في ليبيا."
       : "Engineering supervision, technical review, quality control and engineering governance for strategic projects and infrastructure in Libya.",
     alternates: { languages: { ar: "/ar", en: "/en" } },
-    openGraph: { siteName: name, type: "website", locale: ar ? "ar_LY" : "en_GB", images: ["/images/hero-3d.jpg"] },
+    openGraph: { siteName: name, type: "website", locale: ar ? "ar_LY" : "en_GB", images: ["/images/hero-golden-square-v2.jpg"] },
   };
 }
 

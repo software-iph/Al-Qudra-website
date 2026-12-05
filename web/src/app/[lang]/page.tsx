@@ -7,6 +7,7 @@ import { Coverflow } from "@/components/site/Coverflow";
 import { GoldenSquareHero } from "@/components/site/GoldenSquareHero";
 import { Reveal, SplitText } from "@/components/site/Motion";
 import { getContent } from "@/lib/content";
+import { heroModelUrl } from "@/lib/hero-assets";
 import { isLocale } from "@/lib/i18n";
 
 /*
@@ -40,7 +41,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
         modelNote={c.t("hero.model_note")}
         scrollLabel={c.t("nav.scroll")}
         poster={c.media("home.hero_poster")}
-        model="/hero/golden-square.glb"
+        model={heroModelUrl()}
       />
 
       {/* 2. Profile — continues the hero's navy world: who we are, then the figures as evidence */}

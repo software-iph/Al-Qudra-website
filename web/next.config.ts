@@ -11,6 +11,8 @@ const nextConfig: NextConfig = {
       { source: "/videos/:path*", headers: cache },
       { source: "/images/:path*", headers: cache },
       { source: "/brand/:path*", headers: cache },
+      { source: "/hero/:path*", headers: cache },
+      { source: "/draco/:path*", headers: cache },
     ];
   },
   experimental: {

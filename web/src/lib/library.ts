@@ -20,7 +20,7 @@ export type LibraryFile = {
 const IMAGE = new Set([".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif"]);
 const VIDEO = new Set([".mp4", ".webm"]);
 // Optimised copies made for the bundled videos/posters; the library shows the main file only.
-const HIDDEN = /(-720\.mp4|\.webm|-poster\.webp)$/i;
+const HIDDEN = /(-720\.mp4|\.webm|-poster\.webp|-v2-(ar|phone|phone-ar)\.jpg)$/i;
 
 const PUBLIC_DIR = path.join(process.cwd(), "public");
 

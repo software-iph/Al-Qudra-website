@@ -124,6 +124,18 @@ export function Footer({ c, nav }: { c: Content; nav: { href: string; label: str
             {c.t("footer.member")}
           </p>
           <ul className="flex flex-wrap items-center gap-x-6 gap-y-2">
+            {/* The 3D model's surroundings are built from OpenStreetMap data (ODbL): attribution is required. */}
+            <li>
+              <a
+                href="https://www.openstreetmap.org/copyright"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex min-h-11 items-center gap-[0.3em] transition-colors duration-[160ms] hover:text-paper"
+              >
+                {lang === "ar" ? "بيانات الخريطة:" : "Map data"}
+                <span dir="ltr">© OpenStreetMap contributors</span>
+              </a>
+            </li>
             <li>
               <NavLink href={`/${lang}/privacy`} className="flex min-h-11 items-center transition-colors duration-[160ms] hover:text-paper">
                 {c.t("footer.privacy")}

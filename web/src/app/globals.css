@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Phones held sideways (and other short landscape screens): the hero copy goes small and to one side. */
+@custom-variant short (@media (orientation: landscape) and (max-height: 540px));
+
 /*
  * ALQUDRA website design system (Nov 2026)
  * Base: the ALQUDRA identity - Navy Blue #132D41, Charcoal Gray #2D2D2D, white, black.
