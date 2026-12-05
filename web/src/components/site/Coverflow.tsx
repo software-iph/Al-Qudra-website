@@ -21,7 +21,10 @@ export function Coverflow({
   fallbackCaption,
   rtl,
   labels,
+  dark = false,
 }: {
+  /** true on a navy section: light backdrop title, counter and controls */
+  dark?: boolean;
   slides: Slide[];
   backdrop: string;
   fallbackCaption: string;
@@ -52,8 +55,9 @@ export function Coverflow({
   const caption = slides[index].caption;
   const paused = hover || stopped;
   const pad = (n: number) => String(n).padStart(2, "0");
-  const arrow =
-    "absolute top-1/2 z-20 flex size-12 -translate-y-1/2 items-center justify-center rounded-full bg-navy-800 text-white transition-colors duration-[160ms] hover:bg-navy-700";
+  const arrow = `absolute top-1/2 z-20 flex size-12 -translate-y-1/2 items-center justify-center rounded-full transition-colors duration-[160ms] ${
+    dark ? "bg-white text-navy-900 hover:bg-white/85" : "bg-navy-800 text-white hover:bg-navy-700"
+  }`;
 
   return (
     <div
@@ -80,7 +84,9 @@ export function Coverflow({
         aria-hidden
         className="aq-backdrop pointer-events-none absolute inset-x-0 -top-4 overflow-hidden text-center font-display text-[clamp(2.5rem,9vw,9rem)] leading-none font-bold tracking-[-0.04em] whitespace-nowrap uppercase select-none sm:-top-8"
         style={{
-          background: "linear-gradient(to bottom, rgb(12 29 43 / 0.16) 25%, rgb(12 29 43 / 0) 80%)",
+          background: dark
+            ? "linear-gradient(to bottom, rgb(255 255 255 / 0.14) 25%, rgb(255 255 255 / 0) 80%)"
+            : "linear-gradient(to bottom, rgb(12 29 43) 0%, rgb(12 29 43) 100%)", // the big title in the navy text colour
           WebkitBackgroundClip: "text",
           backgroundClip: "text",
           color: "transparent",
@@ -143,18 +149,18 @@ export function Coverflow({
       {/* Caption, counter, timer and pause */}
       <div className="mt-12 flex flex-col items-center text-center">
         {caption && (
-          <p key={caption} className="aq-caption mb-5 text-xl font-bold text-ink sm:text-2xl" aria-live="polite">
+          <p key={caption} className={`aq-caption mb-5 text-xl font-bold sm:text-2xl ${dark ? "text-white" : "text-ink"}`} aria-live="polite">
             {caption}
           </p>
         )}
         <div className="flex items-center gap-4">
-          <p className="label-mono text-concrete tabular-nums" dir="ltr">
-            <span className="text-navy-800">{pad(index + 1)}</span> / {pad(count)}
+          <p className={`label-mono tabular-nums ${dark ? "text-white/60" : "text-concrete"}`} dir="ltr">
+            <span className={dark ? "text-white" : "text-navy-800"}>{pad(index + 1)}</span> / {pad(count)}
           </p>
-          <span className="relative h-px w-24 overflow-hidden bg-navy-800/15" aria-hidden>
+          <span className={`relative h-px w-24 overflow-hidden ${dark ? "bg-white/20" : "bg-navy-800/15"}`} aria-hidden>
             <span
               key={index}
-              className="aq-progress absolute inset-0 bg-navy-800"
+              className={`aq-progress absolute inset-0 ${dark ? "bg-white" : "bg-navy-800"}`}
               style={{ animationPlayState: paused ? "paused" : "running" }}
               onAnimationEnd={() => {
                 if (!reducedRef.current && count > 1) go(index + 1);
@@ -166,7 +172,7 @@ export function Coverflow({
             onClick={() => setStopped((s) => !s)}
             aria-label={stopped ? labels.play : labels.pause}
             aria-pressed={stopped}
-            className="flex size-9 items-center justify-center rounded-full border border-navy-800/20 text-navy-800 transition-colors duration-[160ms] hover:bg-navy-800/5"
+            className={`flex size-9 items-center justify-center rounded-full border transition-colors duration-[160ms] ${dark ? "border-white/30 text-white hover:bg-white/10" : "border-navy-800/20 text-navy-800 hover:bg-navy-800/5"}`}
           >
             {stopped ? <Play className="size-3.5" aria-hidden /> : <Pause className="size-3.5" aria-hidden />}
           </button>

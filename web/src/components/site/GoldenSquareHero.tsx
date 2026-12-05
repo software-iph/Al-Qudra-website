@@ -1,7 +1,6 @@
 "use client";
 
 import { ArrowRight } from "lucide-react";
-import { useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
@@ -61,12 +60,12 @@ export function GoldenSquareHero(props: HeroProps) {
   const [beat, setBeat] = useState(0);
   const [ready, setReady] = useState(false);
   const [pinOn, setPinOn] = useState(false);
-  const reducedMotion = useReducedMotion();
   const [noGL, setNoGL] = useState(false);
-  const still = !!reducedMotion || noGL; // reduced motion or no WebGL / model
+  const still = noGL; // no WebGL / model
 
   useEffect(() => {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // Reduced motion: keep the scroll story, drop the ambient animation (LED shimmer, mouse sway).
+    const ambient = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let disposed = false;
     let cleanup = () => {};
 
@@ -127,28 +126,25 @@ export function GoldenSquareHero(props: HeroProps) {
       const frame = (now: number) => {
         const dt = Math.min(0.05, (now - last) / 1000);
         last = now;
-        if (!reduce) prog += (target - prog) * (1 - Math.exp(-dt * 7));
+        prog += (target - prog) * (1 - Math.exp(-dt * 7));
         pmx += (mx - pmx) * (1 - Math.exp(-dt * 3));
         pmy += (my - pmy) * (1 - Math.exp(-dt * 3));
         // Nothing moving: by day draw nothing at all; after dark every 3rd frame is enough for the slow LED shimmer.
         const moving = Math.abs(target - prog) > 2e-4 || Math.abs(mx - pmx) + Math.abs(my - pmy) > 2e-3;
         idle = moving ? 0 : idle + 1;
-        if (idle < 8 || (prog > 0.14 && idle % 3 === 0)) draw(prog, reduce ? 0 : now);
-        if (visible && !reduce) raf = requestAnimationFrame(frame);
+        if (idle < 8 || (ambient && prog > 0.14 && idle % 3 === 0)) draw(prog, ambient ? now : 0);
+        if (visible) raf = requestAnimationFrame(frame);
       };
 
       const onResize = () => {
         resize();
         idle = 0;
-        if (reduce) draw(0, 0);
       };
       resize();
-      if (!reduce) {
-        readScroll();
-        prog = target;
-        window.addEventListener("scroll", readScroll, { passive: true });
-        window.addEventListener("pointermove", onMove, { passive: true });
-      }
+      readScroll();
+      prog = target;
+      window.addEventListener("scroll", readScroll, { passive: true });
+      if (ambient) window.addEventListener("pointermove", onMove, { passive: true });
       window.addEventListener("resize", onResize);
       const io = new IntersectionObserver((entries) => {
         visible = entries[0].isIntersecting;
@@ -182,18 +178,21 @@ export function GoldenSquareHero(props: HeroProps) {
   const activeBeat = still ? 0 : beat;
 
   return (
-    <section ref={storyRef} aria-label={eyebrow} className={`relative bg-navy-900 text-paper ${still ? "" : "h-[520vh]"}`}>
+    <section ref={storyRef} aria-label={eyebrow} className={`aq-scroll-story relative bg-navy-900 text-paper ${still ? "" : "h-[520vh]"}`}>
       <div ref={stageRef} className="on-dark sticky top-0 h-svh overflow-hidden">
-        <picture>
-          {poster === STILL && <source media="(orientation: portrait)" srcSet={STILL.replace(".jpg", rtl ? "-phone-ar.jpg" : "-phone.jpg")} />}
-          <img
-            src={poster === STILL && rtl ? STILL.replace(".jpg", "-ar.jpg") : poster}
-            alt=""
-            fetchPriority="high"
-            className={`absolute inset-0 size-full object-cover transition-opacity duration-[900ms] ease-settle ${ready ? "opacity-0" : "opacity-100"}`}
-          />
-        </picture>
-        <canvas ref={canvasRef} className="absolute inset-0 size-full" aria-hidden />
+        {/* The still image is only the fallback for devices without 3D. Where 3D works the stage opens on
+            the dark background and the scene fades in, so the load never flashes pale or jumps. */}
+        {still && (
+          <picture>
+            {poster === STILL && <source media="(orientation: portrait)" srcSet={STILL.replace(".jpg", rtl ? "-phone-ar.jpg" : "-phone.jpg")} />}
+            <img src={poster === STILL && rtl ? STILL.replace(".jpg", "-ar.jpg") : poster} alt="" fetchPriority="high" className="absolute inset-0 size-full object-cover" />
+          </picture>
+        )}
+        <canvas
+          ref={canvasRef}
+          className={`absolute inset-0 size-full transition-opacity duration-[1200ms] ease-settle ${ready && !still ? "opacity-100" : "opacity-0"}`}
+          aria-hidden
+        />
         {/* Copy side shade (start side) + bottom shade on phones */}
         <div
           className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgb(8_21_33/0.74)_0%,rgb(8_21_33/0.3)_42%,transparent_65%),linear-gradient(0deg,rgb(8_21_33/0.6),transparent_30%)] rtl:bg-[linear-gradient(270deg,rgb(8_21_33/0.74)_0%,rgb(8_21_33/0.3)_42%,transparent_65%),linear-gradient(0deg,rgb(8_21_33/0.6),transparent_30%)] max-md:bg-[linear-gradient(0deg,rgb(8_21_33/0.92)_0%,rgb(8_21_33/0.6)_40%,transparent_64%)] portrait:bg-[linear-gradient(0deg,rgb(8_21_33/0.92)_0%,rgb(8_21_33/0.6)_40%,transparent_64%)] rtl:portrait:bg-[linear-gradient(0deg,rgb(8_21_33/0.92)_0%,rgb(8_21_33/0.6)_40%,transparent_64%)] rtl:max-md:bg-[linear-gradient(0deg,rgb(8_21_33/0.92)_0%,rgb(8_21_33/0.6)_40%,transparent_64%)] short:bg-[linear-gradient(90deg,rgb(8_21_33/0.8)_0%,rgb(8_21_33/0.35)_46%,transparent_66%)] rtl:short:bg-[linear-gradient(270deg,rgb(8_21_33/0.8)_0%,rgb(8_21_33/0.35)_46%,transparent_66%)]"
@@ -208,7 +207,8 @@ export function GoldenSquareHero(props: HeroProps) {
               <div
                 key={i}
                 aria-hidden={!on}
-                className={`absolute inset-x-4 max-w-[36rem] transition-[opacity,transform] duration-[480ms] ease-settle sm:inset-x-8 xl:inset-x-10 max-md:bottom-24 md:top-1/2 md:-translate-y-1/2 short:top-[calc(50%+1.75rem)] short:bottom-auto short:max-w-[46%] short:-translate-y-1/2 ${
+                data-on={on}
+                className={`aq-scene absolute inset-x-4 max-w-[36rem] sm:inset-x-8 xl:inset-x-10 max-md:bottom-24 md:top-1/2 md:-translate-y-1/2 short:top-[calc(50%+1.75rem)] short:bottom-auto short:max-w-[46%] short:-translate-y-1/2 ${
                   on ? "opacity-100" : "pointer-events-none translate-y-4 opacity-0 md:-translate-y-[calc(50%-16px)] short:-translate-y-[calc(50%-16px)]"
                 }`}
               >
