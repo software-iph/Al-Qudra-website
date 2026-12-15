@@ -3,7 +3,8 @@
 #   /opt/alqudra/src/        this GitHub repo; update with: sh /opt/alqudra/update.sh
 # Used with --project-directory /opt/alqudra (see update.sh), so paths below start there.
 # One Next.js app serves the public site AND the dashboard (/admin); PostgreSQL stores the content.
-# Planned: Nginx Proxy Manager  alqudra-ec.com + www  ->  alqudra-web:3000 (then remove "ports").
+# Live: Nginx Proxy Manager  https://alqudra-ec.com + www  ->  alqudra-web:3000 (Let's Encrypt).
+# No "ports": the site is reached only through the proxy network.
 name: alqudra
 
 services:
@@ -15,8 +16,6 @@ services:
     env_file: .env
     environment:
       DATABASE_URL: postgres://${DB_USER}:${DB_PASSWORD}@alqudra-db:5432/${DB_NAME}
-    ports:
-      - "3008:3000"                    # temporary public test address http://102.203.203.160:3008
     volumes:
       - uploads:/app/uploads           # photos/videos uploaded from the dashboard
     depends_on:
