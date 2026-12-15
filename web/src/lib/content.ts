@@ -1,5 +1,4 @@
 import { asc, eq } from "drizzle-orm";
-import { connection } from "next/server";
 import { db, schema } from "./db";
 import type { Locale } from "./i18n";
 
@@ -48,7 +47,6 @@ export const lines = (value: string) =>
 
 /** Everything a public page needs, already in the visitor's language. */
 export async function getContent(lang: Locale) {
-  await connection(); // always render with the latest content
   const data = await raw();
   const ar = lang === "ar";
   const pick = (en: string, arValue: string) => (ar && arValue.trim() ? arValue : en);

@@ -128,8 +128,9 @@ export async function createGoldenSquareScene(canvas: HTMLCanvasElement, opts: {
       t.anisotropy = 4;
       return t;
     });
-  const groundMap = (n: string) =>
-    texLoader.loadAsync(`${base}${n}.jpg${v}`).then((t) => {
+  // The colour photo (ground-day) ships as WebP (smaller); ground-aux holds data per channel, so it stays JPEG.
+  const groundMap = (n: string, ext = "jpg") =>
+    texLoader.loadAsync(`${base}${n}.${ext}${v}`).then((t) => {
       t.colorSpace = n === "ground-aux" ? THREE.NoColorSpace : THREE.SRGBColorSpace;
       t.anisotropy = 8;
       return t;
@@ -140,7 +141,7 @@ export async function createGoldenSquareScene(canvas: HTMLCanvasElement, opts: {
       t.colorSpace = THREE.NoColorSpace;
       return t;
     });
-  const loaded = await Promise.all([new GLTFLoader().setDRACOLoader(draco).loadAsync(opts.model), light("building"), light("ground"), groundMap(`ground-day${small ? "-sm" : ""}`), groundMap("ground-aux"), focusMap()]).catch(() => null);
+  const loaded = await Promise.all([new GLTFLoader().setDRACOLoader(draco).loadAsync(opts.model), light("building"), light("ground"), groundMap(`ground-day${small ? "-sm" : ""}`, "webp"), groundMap("ground-aux"), focusMap()]).catch(() => null);
   draco.dispose();
   if (!loaded || opts.cancelled()) {
     renderer.dispose();

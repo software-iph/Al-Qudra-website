@@ -31,6 +31,15 @@ const thmanyah = localFont({
 
 export const viewport: Viewport = { themeColor: "#0c1d2b" };
 
+// Pages are rendered once and served ready-made (much faster than rebuilding each visit).
+// They are rebuilt as soon as anything is saved in the dashboard (revalidatePath in admin
+// actions), and at most every 5 minutes as a safety net. Nothing is prerendered at build
+// time: the database is not reachable while the Docker image builds.
+export const revalidate = 300;
+export function generateStaticParams() {
+  return [];
+}
+
 export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Promise<Metadata> {
   const { lang } = await params;
   const ar = lang === "ar";

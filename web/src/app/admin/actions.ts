@@ -2,6 +2,7 @@
 
 import bcrypt from "bcryptjs";
 import { and, count, eq, inArray, ne } from "drizzle-orm";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { headers } from "next/headers";
@@ -26,6 +27,7 @@ function withMessage(path: string, kind: "ok" | "error", message: string) {
 
 function done(path: string, message: string): never {
   invalidateContent();
+  revalidatePath("/", "layout"); // rebuild the ready-made public pages with the change
   redirect(withMessage(path, "ok", message));
 }
 
